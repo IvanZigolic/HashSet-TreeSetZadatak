@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Scanner;
 import java.util.TreeSet;
@@ -7,7 +8,8 @@ public class EvidencijaPolaznik {
 
     static File dat = new File("C:\\Tecaj\\Datoteke\\EvidencijaPolaznik.txt");
     //static HashSet<Polaznik> listap = new HashSet<>();
-    static TreeSet<Polaznik> listap = new TreeSet<>();
+    //static TreeSet<Polaznik> listap = new TreeSet<>();
+    static HashMap<String, Polaznik> listap = new HashMap();
     static Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) throws IOException {
@@ -71,7 +73,7 @@ public class EvidencijaPolaznik {
 
         Polaznik noviPolaznik = new Polaznik(ime, prezime, email);
 
-        if (listap.contains(noviPolaznik)) {
+        if (listap.containsKey(email)) { // listap.contains(noviPolaznik)
             throw new Pogreska("Email se vec koristi!");
         }
         else
@@ -79,7 +81,7 @@ public class EvidencijaPolaznik {
             System.out.println("\nPolaznik kreiran!");
         }
 
-        listap.add(noviPolaznik);
+        listap.put(email, noviPolaznik); // listap.add(noviPolaznik);
 
         try (PrintWriter pw = new PrintWriter(new FileWriter(dat, true))) {
             pw.println(ime + ", " + prezime + ", " + email);
@@ -94,12 +96,11 @@ public class EvidencijaPolaznik {
             if (listap.isEmpty()) {
                 throw new Pogreska("Nemoguc ispis, lista je prazna!");
             } else {
-                for (Polaznik p : listap) {
+                for (Polaznik p : listap.values()) { // for (Polaznik p : listap)
                     System.out.println(p.toString());
                 }
             }
-        }
-        catch (Pogreska p) {
+        } catch (Pogreska p) {
             System.err.println(p);
         }
     }
@@ -107,16 +108,13 @@ public class EvidencijaPolaznik {
     public static void PretrazivanjePolaznika() {
         System.out.println("Unesite email polaznika kojeg zelite pronaci:");
         String pemail = input.nextLine();
-        boolean pronadjen = false;
-        for (Polaznik p : listap) {
-            if (pemail.equals(p.getEmail())) {
-                System.out.println("Polaznik " + p.getIme() + " " + p.getPrezime()
-                        + " je pronadjen preko email adrese " + pemail);
-                pronadjen = true;
-                break;
-            }
-        }
-        if (!pronadjen) {
+
+        Polaznik p = listap.get(pemail);
+
+        if (p != null) {
+            System.out.println("Polaznik " + p.getIme() + " " + p.getPrezime()
+                    + " je pronadjen preko email adrese " + pemail);
+        } else {
             System.out.println("Ne postoji polaznik sa unesenom email adresom!");
         }
     }
